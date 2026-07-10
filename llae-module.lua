@@ -36,3 +36,5 @@ bind_headers = {
 		filename = '${dir}/src/clipperlib.h',
 	}
 }
+
+includedir = '${dir}/src'
