@@ -221,6 +221,28 @@ function TestGerberCommands:test_am_macro_aperture()
 	lu.assertNotNil(parser._aperture_macroses['TESTMAC'])
 end
 
+-- %ADD* with a macro aperture must propagate the parser logger into built instances.
+function TestGerberCommands:test_am_macro_ad_aperture()
+	local gerber_parser = require 'gerber.parser'
+	local parser = gerber_parser.new()
+	function parser:log_info() end
+	function parser:log_error() end
+	for _, line in ipairs(h.gerber_preamble({
+		'%AMTESTMAC*1,0,1.0,0.0,0.0*%',
+		'%ADD20TESTMAC,1.0X1.0*%',
+		'D20*',
+		'X5000Y5000D03*',
+		'M02*',
+	})) do
+		parser:parse(line)
+	end
+	local canvas = parser:finish()
+	lu.assertNotNil(parser._apertures[20])
+	lu.assertEquals(parser._apertures[20]._logger, parser)
+	local stats = h.geom_stats(canvas)
+	lu.assertTrue(stats.polygons >= 1)
+end
+
 -- %MI* applies axis mirroring transforms.
 function TestGerberCommands:test_mi_mirror()
 	local parser = h.parse_gerber_lines(h.gerber_preamble({

@@ -338,7 +338,7 @@ function ApertureMacros:apply_args(data)
 end
 
 function ApertureMacros:build( data )
-	local res = ApertureMacros.new(self._s)
+	local res = ApertureMacros.new(self._logger, self._s)
 	res:apply_args(data)
 	res._commands = self._commands
 	res:rebuild()
@@ -415,7 +415,7 @@ function Aperture.macros( logger, blocks , s)
 			m:primitive(tonumber(code),tail)
 		else
 			if string.match(block,'^0%s.*$') then
-				self:log_info('comment',block)
+				m:log_info('comment',block)
 			else
 				error('unexpeced macro data block [' .. tostring(block) .. ']')
 			end
