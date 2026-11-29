@@ -243,6 +243,31 @@ function TestGerberCommands:test_am_macro_ad_aperture()
 	lu.assertTrue(stats.polygons >= 1)
 end
 
+-- %AM* outline primitive applies its rotation parameter (here the macro variable
+-- $1, set to 180 by %ADD%) around the macro origin.
+function TestGerberCommands:test_am_macro_outline_rotation()
+	local _, canvas = h.parse_gerber_lines(h.gerber_preamble({
+		'%AMFREEPOLY*4,1,6,1.0,0.0,0.5,-0.75,-0.5,-0.75,-0.5,0.75,0.5,0.75,1.0,0.0,1.0,0.0,$1*%',
+		'%ADD20FREEPOLY,180.0*%',
+		'D20*',
+		'X0Y0D03*',
+		'M02*',
+	}))
+	local min_x, min_y, max_x, max_y
+	for _, polygon in ipairs(canvas:export(1.0)) do
+		for _, point in ipairs(polygon) do
+			min_x = math.min(min_x or point[1], point[1])
+			min_y = math.min(min_y or point[2], point[2])
+			max_x = math.max(max_x or point[1], point[1])
+			max_y = math.max(max_y or point[2], point[2])
+		end
+	end
+	lu.assertEquals(min_x, -10000)
+	lu.assertEquals(max_x, 5000)
+	lu.assertEquals(min_y, -7500)
+	lu.assertEquals(max_y, 7500)
+end
+
 -- %MI* applies axis mirroring transforms.
 function TestGerberCommands:test_mi_mirror()
 	local parser = h.parse_gerber_lines(h.gerber_preamble({

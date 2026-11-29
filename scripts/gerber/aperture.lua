@@ -234,9 +234,15 @@ ApertureMacros._primitives[4] = function(self,data)
 		y = self:parse_args(y,'y')
 		table.insert(poly,1,{x*self._s,y*self._s})
 	end
-	local angle = string.match(tail,'([%d.-]+)$')
-	if not angle or angle ~= '0' then
-		error('unsupported outline angle ' .. angle)
+	-- The last parameter is the rotation angle around the macro origin, in
+	-- degrees counterclockwise. It can be a macro variable (KiCad writes "$1").
+	local angle = tonumber(self:parse_args(tail,'angle')) or 0
+	if angle ~= 0 then
+		local a = angle * math.pi / 180
+		local s,c = math.sin(a),math.cos(a)
+		for _,p in ipairs(poly) do
+			p[1],p[2] = p[1]*c - p[2]*s, p[1]*s + p[2]*c
+		end
 	end
 
 	--print('circle',x,y,dia)
